@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marah Bouzid — Étudiante en Informatique de Gestion</title>
+<meta name="description" content="Portfolio de Marah Bouzid, étudiante en Licence Informatique de Gestion à l'ESSECT (Tunis) : projets, compétences et engagement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#f6f1ea;--paper2:#efe7dc;--ink:#1f1a17;--muted:#6b6058;--line:#dccfc0;--accent:#b4472c;--accent2:#2f4b3f;
+    --serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 28px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(246,241,234,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+  .mark{font-family:var(--serif);font-size:1.35rem;font-weight:600;text-decoration:none}
+  .mark i{color:var(--accent);font-style:normal}
+  nav ul{list-style:none;display:flex;gap:28px;font-size:.88rem}
+  nav ul a{text-decoration:none;color:var(--muted)}
+  nav ul a:hover{color:var(--accent)}
+
+  .hero{padding:110px 0 90px;position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:60px;align-items:end}
+  .kicker{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-family:var(--serif);font-weight:300;font-size:clamp(3.2rem,8vw,6.6rem);line-height:.95;letter-spacing:-.03em;margin:1.2rem 0 1.6rem}
+  h1 em{font-style:italic;color:var(--accent);font-weight:300}
+  .intro{font-size:1.12rem;color:var(--muted);max-width:560px}
+  .actions{display:flex;gap:12px;margin-top:2rem;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 24px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:500;font-size:.9rem;border:1px solid var(--ink);transition:.2s}
+  .btn:hover{background:var(--accent);border-color:var(--accent)}
+  .btn.o{background:transparent;color:var(--ink)}
+  .btn.o:hover{color:var(--paper)}
+  .portrait{aspect-ratio:4/5;border-radius:220px 220px 16px 16px;background:linear-gradient(165deg,var(--accent2),#203530);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .portrait span{font-family:var(--serif);font-size:7rem;color:var(--paper);font-weight:300;font-style:italic;letter-spacing:-.04em}
+  .portrait::after{content:"";position:absolute;width:140%;height:40%;bottom:-12%;left:-20%;background:var(--accent);border-radius:50%;opacity:.85}
+  .badge{position:absolute;bottom:22px;left:22px;z-index:2;background:var(--paper);padding:8px 14px;border-radius:999px;font-size:.76rem;font-weight:700}
+
+  section{padding:90px 0;border-top:1px solid var(--line)}
+  .sec-head{display:grid;grid-template-columns:220px 1fr;gap:40px;margin-bottom:3rem}
+  .sec-head .n{font-family:var(--serif);font-size:.95rem;color:var(--accent);font-style:italic}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.02em;line-height:1.05}
+
+  .about{display:grid;grid-template-columns:220px 1fr;gap:40px}
+  .about p{font-size:1.15rem;max-width:720px}
+  .quals{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.6rem}
+  .quals span{padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;background:var(--paper2)}
+
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .proj{background:#fffaf4;border:1px solid var(--line);border-radius:18px;padding:28px;display:flex;flex-direction:column;transition:.25s;text-decoration:none}
+  .proj:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(31,26,23,.08);border-color:var(--accent)}
+  .proj .ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.4rem;color:var(--paper);margin-bottom:1.4rem}
+  .proj h3{font-family:var(--serif);font-weight:500;font-size:1.45rem;line-height:1.15;margin-bottom:.6rem}
+  .proj p{color:var(--muted);font-size:.93rem;flex:1}
+  .proj .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.2rem}
+  .proj .tags span{font-size:.72rem;padding:3px 10px;border-radius:999px;background:var(--paper2);font-weight:500}
+  .proj.feature{grid-column:span 3;display:grid;grid-template-columns:1.2fr 1fr;gap:36px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .proj.feature p{color:#c9bfb4}
+  .proj.feature .tags span{background:rgba(255,255,255,.08);color:var(--paper)}
+  .proj.feature .more{margin-top:1.4rem;color:#e9a68f;font-weight:700;font-size:.9rem}
+  .mini-mirror{border-radius:140px 140px 12px 12px;background:linear-gradient(170deg,#2a2622,#0f0e0d);border:8px solid #5a4a36;min-height:260px;display:flex;align-items:flex-end;justify-content:center;padding:22px;font-family:var(--serif);font-style:italic;color:#d6b98c;font-size:1.05rem;text-align:center}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .box{border:1px solid var(--line);border-radius:18px;padding:28px;background:#fffaf4}
+  .box h3{font-family:var(--serif);font-weight:500;font-size:1.35rem;margin-bottom:1rem}
+  .skill{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+  .skill:last-child{border:none}
+  .skill small{color:var(--muted)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px}
+  .tools span{padding:8px 14px;border-radius:10px;background:var(--paper2);font-size:.86rem;font-weight:500}
+  .tools span.code{background:var(--accent2);color:var(--paper)}
+
+  .timeline{position:relative;padding-left:28px;border-left:2px solid var(--line)}
+  .tl{position:relative;padding-bottom:2.2rem}
+  .tl::before{content:"";position:absolute;left:-36px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+  .tl .d{font-size:.8rem;color:var(--accent);font-weight:700;letter-spacing:.06em}
+  .tl h3{font-family:var(--serif);font-weight:500;font-size:1.35rem;margin:.2rem 0}
+  .tl p{color:var(--muted);font-size:.93rem}
+
+  .langs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .lang{text-align:center;padding:26px 10px;border:1px solid var(--line);border-radius:18px;background:#fffaf4}
+  .lang b{display:block;font-family:var(--serif);font-size:2rem;font-weight:400;color:var(--accent2)}
+  .lang span{font-size:.85rem;color:var(--muted)}
+
+  .contact{background:var(--accent);color:var(--paper);border:none;text-align:center;padding:110px 0}
+  .contact h2{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:300}
+  .contact h2 em{font-style:italic}
+  .contact a.mail{display:inline-block;margin-top:2rem;font-family:var(--serif);font-size:clamp(1.2rem,3vw,1.9rem);border-bottom:1px solid rgba(255,255,255,.5);text-decoration:none}
+  .contact .meta{margin-top:1.6rem;font-size:.9rem;opacity:.85}
+  footer{padding:28px 0;font-size:.8rem;color:var(--muted);text-align:center}
+
+  .rv{opacity:0;transform:translateY(18px);transition:.9s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media(max-width:900px){
+    .hero .wrap,.sec-head,.about,.two,.proj.feature{grid-template-columns:1fr}
+    .projects{grid-template-columns:1fr}.proj.feature{grid-column:auto}
+    .langs{grid-template-columns:repeat(2,1fr)}
+    nav ul{display:none}
+    .portrait{max-width:320px}
+  }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="mark" href="#">Marah<i>.</i></a>
+  <ul>
+    <li><a href="#apropos">À propos</a></li>
+    <li><a href="#projets">Projets</a></li>
+    <li><a href="#competences">Compétences</a></li>
+    <li><a href="#parcours">Parcours</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="rv">
+      <div class="kicker">Informatique de Gestion · ESSECT · Tunis</div>
+      <h1>Marah<br><em>Bouzid</em></h1>
+      <p class="intro">Étudiante passionnée par l'informatique, les nouvelles technologies et la communication. J'aime transformer un besoin concret en solution numérique — du langage C jusqu'aux applications intelligentes.</p>
+      <div class="actions">
+        <a class="btn" href="#projets">Voir mes projets</a>
+        <a class="btn o" href="mailto:bouzidmarah@gmail.com">Me contacter</a>
+      </div>
+    </div>
+    <div class="portrait rv"><span>MB</span><div class="badge">● Ouverte aux stages</div></div>
+  </div>
+</header>
+
+<section id="apropos">
+  <div class="wrap about">
+    <div class="n rv" style="font-family:var(--serif);font-style:italic;color:var(--accent)">01 — À propos</div>
+    <div class="rv">
+      <p>Étudiante motivée, dynamique et sérieuse, je suis en Licence d'Informatique de Gestion à l'ESSECT depuis 2025. Dotée d'un bon esprit d'équipe et d'une grande capacité d'adaptation, je cherche à développer mes compétences et à acquérir de nouvelles expériences professionnelles, à la croisée de la technique et de la communication.</p>
+      <div class="quals">
+        <span>Créativité</span><span>Communication</span><span>Organisation</span><span>Adaptabilité</span><span>Curiosité</span><span>Perfectionnisme</span><span>Travail en équipe</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projets">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="n">02 — Projets</div><h2>Ce que j'ai construit.</h2></div>
+    <div class="projects">
+      <a class="proj feature rv" href="https://mira-miroir-intelligent.vercel.app" target="_blank">
+        <div>
+          <div class="ico" style="background:var(--accent)">✦</div>
+          <h3>MIRA — Miroir intelligent, styliste IA personnel</h3>
+          <p>Projet d'innovation en Marketing Digital : un miroir connecté qui propose des tenues complètes à partir de la garde-robe de l'utilisateur, selon la météo, l'occasion et ses goûts. Conception en 7 étapes (problème, fonctionnalités, approche IA RAG + multi-agents, données, schéma, scénario, éthique) et site vitrine avec démo interactive.</p>
+          <div class="tags"><span>IA · RAG</span><span>Multi-agents</span><span>HTML/CSS/JS</span><span>Marketing Digital</span></div>
+          <div class="more">Découvrir le site et la démo →</div>
+        </div>
+        <div class="mini-mirror">« Pour l'université aujourd'hui : chemise écrue, jean brut, baskets blanches. »</div>
+      </a>
+      <div class="proj rv">
+        <div class="ico" style="background:var(--accent2)">C</div>
+        <h3>Gestion d'un atelier</h3>
+        <p>Projet académique de programmation en langage C : application de gestion d'un atelier, structurée autour de l'analyse des besoins et de la manipulation de données.</p>
+        <div class="tags"><span>Langage C</span><span>Algorithmique</span></div>
+      </div>
+      <div class="proj rv">
+        <div class="ico" style="background:#7d5a3c">💬</div>
+        <h3>Développement d'un chatbot</h3>
+        <p>Projet académique de conception et de développement d'un agent conversationnel répondant aux questions des utilisateurs.</p>
+        <div class="tags"><span>Chatbot</span><span>Développement</span></div>
+      </div>
+      <div class="proj rv" style="background:var(--paper2);border-style:dashed">
+        <div class="ico" style="background:var(--muted)">+</div>
+        <h3>Prochain projet</h3>
+        <p>Toujours en quête de nouveaux défis : stages, projets associatifs ou collaborations autour du web et des données.</p>
+        <div class="tags"><span>À venir</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="competences">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="n">03 — Compétences</div><h2>Ma boîte à outils.</h2></div>
+    <div class="two">
+      <div class="box rv">
+        <h3>Compétences techniques</h3>
+        <div class="skill">Gestion de projets informatiques <small>Méthode</small></div>
+        <div class="skill">Analyse des besoins <small>Conception</small></div>
+        <div class="skill">Gestion des bases de données <small>SQL</small></div>
+        <div class="skill">Développement Web <small>HTML · CSS · JS</small></div>
+      </div>
+      <div class="box rv">
+        <h3>Langages & outils</h3>
+        <div class="tools">
+          <span class="code">Python</span><span class="code">Java</span><span class="code">C</span><span class="code">C#</span><span class="code">SQL</span><span class="code">HTML</span><span class="code">CSS</span><span class="code">JavaScript</span>
+          <span>Word</span><span>Excel</span><span>PowerPoint</span><span>Outils collaboratifs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="parcours">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="n">04 — Parcours</div><h2>Formation & engagement.</h2></div>
+    <div class="two">
+      <div class="timeline rv">
+        <div class="tl"><div class="d">2025 — AUJOURD'HUI</div><h3>Licence en Informatique de Gestion</h3><p>École Supérieure des Sciences Économiques et Commerciales de Tunis (ESSECT).</p></div>
+        <div class="tl"><div class="d">2025</div><h3>Baccalauréat</h3><p>Section Sciences Expérimentales.</p></div>
+      </div>
+      <div class="box rv">
+        <h3>Membre — Lions Club ISG</h3>
+        <p style="color:var(--muted);font-size:.95rem">Participation aux activités et initiatives solidaires, engagement dans des actions bénévoles et sociales. Une expérience qui a renforcé mon esprit d'équipe et mon sens des responsabilités.</p>
+        <h3 style="margin-top:1.6rem">Centres d'intérêt</h3>
+        <div class="tools"><span>Danse</span><span>Musique</span><span>Dessin</span><span>Lecture</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head rv"><div class="n">05 — Langues</div><h2>Quatre langues, un même enthousiasme.</h2></div>
+    <div class="langs">
+      <div class="lang rv"><b>ع</b><span>Arabe</span></div>
+      <div class="lang rv"><b>Fr</b><span>Français</span></div>
+      <div class="lang rv"><b>En</b><span>Anglais</span></div>
+      <div class="lang rv"><b>Es</b><span>Espagnol</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Travaillons <em>ensemble.</em></h2>
+    <a class="mail" href="mailto:bouzidmarah@gmail.com">bouzidmarah@gmail.com</a>
+    <div class="meta">Tunis, Tunisie · LinkedIn : Marah Bouzid</div>
+  </div>
+</section>
+<footer>© 2026 Marah Bouzid · Portfolio réalisé dans le cadre du cours de Marketing Digital, ESSECT</footer>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

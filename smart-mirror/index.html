@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIRA — Le miroir intelligent qui vous habille</title>
+<meta name="description" content="MIRA, miroir intelligent et styliste IA personnel : des tenues complètes à partir de votre propre garde-robe, selon la météo et l'occasion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0c0b; --bg2:#151311; --panel:#1b1916; --line:#2c2925;
+    --ink:#f3ede4; --muted:#a39b8f; --dim:#6f685e;
+    --gold:#d6b98c; --gold2:#b8955e; --glass:rgba(255,255,255,.04);
+    --serif:'Cormorant Garamond', Georgia, serif; --sans:'Manrope', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.05}
+  h2{font-size:clamp(2.2rem,4.5vw,3.6rem);margin:.6rem 0 1.2rem}
+  p.lead{color:var(--muted);font-size:1.08rem;max-width:620px}
+  section{padding:120px 0;border-top:1px solid var(--line)}
+
+  /* nav */
+  nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(14px);background:rgba(13,12,11,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{font-family:var(--serif);font-size:1.7rem;letter-spacing:.28em}
+  .logo span{color:var(--gold)}
+  nav ul{display:flex;gap:30px;list-style:none;font-size:.86rem;color:var(--muted)}
+  nav ul a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:1px solid var(--gold);color:var(--bg);background:var(--gold);font-size:.86rem;font-weight:600;letter-spacing:.06em;border-radius:999px;transition:.25s;cursor:pointer}
+  .btn:hover{background:transparent;color:var(--gold)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* hero */
+  .hero{min-height:100vh;display:grid;align-items:center;padding:110px 0 60px;border:none;position:relative}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 72% 45%,rgba(214,185,140,.13),transparent 70%);pointer-events:none}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+  .hero h1{font-size:clamp(2.8rem,6vw,5.2rem);margin:1.2rem 0 1.4rem}
+  .hero h1 em{color:var(--gold);font-style:italic}
+  .hero .cta{display:flex;gap:14px;margin-top:2.2rem;flex-wrap:wrap}
+  .stats{display:flex;gap:42px;margin-top:3.2rem}
+  .stats b{display:block;font-family:var(--serif);font-size:2.2rem;font-weight:500;color:var(--gold)}
+  .stats small{color:var(--dim);font-size:.78rem}
+
+  /* mirror object */
+  .mirror{position:relative;aspect-ratio:9/15;max-height:640px;margin:0 auto;width:100%;max-width:400px;border-radius:200px 200px 22px 22px;padding:14px;background:linear-gradient(160deg,#3a3329,#1a1713 40%,#4a3f30 70%,#1d1a16);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(214,185,140,.25) inset}
+  .glass{position:relative;height:100%;border-radius:188px 188px 12px 12px;overflow:hidden;background:linear-gradient(170deg,#1e1c1a,#0f0e0d 55%,#1a1816);display:flex;flex-direction:column;align-items:center;padding:84px 22px 22px}
+  .glass::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 45%,transparent 60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+  @keyframes sheen{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
+  .hud-top{width:100%;padding:0 34px;display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);letter-spacing:.1em}
+  .hud-time{font-family:var(--serif);font-size:2.4rem;color:var(--ink);margin-top:6px;letter-spacing:0}
+  .silhouette{flex:1;min-height:0;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;margin:8px 0}
+  .hud-card{flex-shrink:0;width:100%;background:rgba(214,185,140,.08);border:1px solid rgba(214,185,140,.25);border-radius:14px;padding:12px 14px;font-size:.76rem}
+  .hud-card b{color:var(--gold);font-weight:600}
+
+  /* problem */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:3rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;transition:.3s}
+  .card:hover{border-color:rgba(214,185,140,.4);transform:translateY(-4px)}
+  .card .num{font-family:var(--serif);font-size:3rem;color:var(--gold);line-height:1}
+  .card h3{font-size:1.55rem;margin:.8rem 0 .5rem}
+  .card p{color:var(--muted);font-size:.93rem}
+
+  /* features */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:3rem}
+  .feat{background:var(--bg2);padding:34px 30px}
+  .feat svg{width:30px;height:30px;stroke:var(--gold);fill:none;stroke-width:1.4}
+  .feat h3{font-size:1.45rem;margin:1rem 0 .5rem}
+  .feat p{color:var(--muted);font-size:.9rem}
+
+  /* demo */
+  #demo{background:linear-gradient(180deg,var(--bg),#12100e)}
+  .demo{display:grid;grid-template-columns:340px 1fr;gap:46px;margin-top:3rem;align-items:start}
+  .controls{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+  .controls label{display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:18px 0 10px}
+  .controls label:first-child{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.82rem;cursor:pointer;transition:.2s}
+  .chip:hover{border-color:var(--gold2);color:var(--ink)}
+  .chip.on{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
+  .weather{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+  .weather .t{font-family:var(--serif);font-size:2rem;color:var(--gold)}
+  .weather small{color:var(--muted);display:block;font-size:.78rem}
+  input[type=range]{width:100%;accent-color:var(--gold)}
+  .controls .btn{width:100%;justify-content:center;margin-top:22px}
+  .stage{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:34px;align-items:start}
+  .stage .mirror{max-width:330px}
+  .outfit-list{display:flex;flex-direction:column;gap:10px}
+  .piece{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);animation:fadeUp .45s both}
+  .piece .sw{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.12);flex-shrink:0}
+  .piece b{font-weight:600;font-size:.92rem;display:block}
+  .piece small{color:var(--dim);font-size:.76rem}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .why{margin-top:16px;padding:16px;border-left:2px solid var(--gold);background:rgba(214,185,140,.05);border-radius:0 12px 12px 0;font-size:.86rem;color:var(--muted)}
+  .why b{color:var(--ink)}
+  .fb{display:flex;gap:10px;margin-top:16px}
+  .fb button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.84rem;cursor:pointer;transition:.2s}
+  .fb button:hover{border-color:var(--gold);color:var(--gold)}
+  .memo{margin-top:14px;font-size:.76rem;color:var(--dim)}
+  .disclaimer{margin-top:28px;font-size:.78rem;color:var(--dim);max-width:720px}
+
+  /* wardrobe */
+  .wardrobe{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:2rem}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:.78rem;color:var(--muted)}
+  .item svg{width:100%;height:80px}
+  .item b{display:block;color:var(--ink);font-weight:500;font-size:.82rem;margin-top:4px}
+  .tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--glass);font-size:.66rem;letter-spacing:.06em}
+
+  /* how */
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:3rem;counter-reset:s}
+  .step{position:relative;padding:24px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
+  .step::before{counter-increment:s;content:"0" counter(s);font-family:var(--serif);font-size:1.8rem;color:var(--gold);display:block;margin-bottom:10px}
+  .step p{font-size:.84rem;color:var(--muted)}
+  .step b{display:block;color:var(--ink);font-size:.92rem;margin-bottom:4px;font-weight:600}
+
+  /* ai */
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:3rem;align-items:stretch}
+  .node{padding:22px 18px;border:1px solid var(--line);background:var(--panel);position:relative}
+  .node:first-child{border-radius:16px 0 0 16px}.node:last-child{border-radius:0 16px 16px 0}
+  .node+.node{border-left:none}
+  .node .k{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+  .node h4{font-family:var(--serif);font-size:1.3rem;font-weight:500;margin:.4rem 0}
+  .node p{font-size:.8rem;color:var(--muted)}
+
+  .ethics{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:3rem}
+
+  footer{border-top:1px solid var(--line);padding:50px 0;color:var(--dim);font-size:.82rem}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:1s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:980px){
+    .hero .wrap,.demo,.stage,.ethics{grid-template-columns:1fr}
+    .grid3,.features{grid-template-columns:1fr}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .flow{grid-template-columns:1fr}
+    .node,.node:first-child,.node:last-child{border-radius:0;border-left:1px solid var(--line)}
+    .node+.node{border-top:none}
+    nav ul{display:none}
+    section{padding:80px 0}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a href="#" class="logo">MIR<span>A</span></a>
+  <ul>
+    <li><a href="#probleme">Problème</a></li>
+    <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+    <li><a href="#demo">Démo</a></li>
+    <li><a href="#fonctionnement">Fonctionnement</a></li>
+    <li><a href="#ethique">Responsabilité</a></li>
+  </ul>
+  <a href="#demo" class="btn">Essayer la démo</a>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Miroir intelligent · Styliste IA personnel</div>
+      <h1>Votre garde&#8209;robe,<br><em>enfin</em> bien assortie.</h1>
+      <p class="lead">MIRA transforme un miroir ordinaire en styliste personnel. Il connaît vos vêtements, vos goûts, la météo du jour et l'occasion — et vous propose en quelques secondes des tenues complètes, avec ce que vous possédez déjà.</p>
+      <div class="cta">
+        <a href="#demo" class="btn">Composer ma tenue</a>
+        <a href="#fonctionnement" class="btn ghost">Comment ça marche</a>
+      </div>
+      <div class="stats">
+        <div><b>~20 min</b><small>perdues chaque matin<br>devant l'armoire*</small></div>
+        <div><b>&lt; 30 s</b><small>pour une proposition<br>de tenue (objectif)</small></div>
+        <div><b>0 €</b><small>d'achat nécessaire :<br>vos vêtements suffisent</small></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="mirror">
+        <div class="glass">
+          <div class="hud-top"><span id="heroDate">MER. 9 DÉC.</span><span>TUNIS · 17°</span></div>
+          <div class="hud-time" id="heroTime">08:12</div>
+          <div class="silhouette" id="heroFig"></div>
+          <div class="hud-card">Bonjour Marah — pour <b>l'université</b> aujourd'hui : chemise écrue, jean droit brut, baskets blanches. <b>Légère veste</b> : 12° ce soir.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="probleme">
+  <div class="wrap">
+    <div class="eyebrow reveal">01 — Le problème</div>
+    <h2 class="reveal">« Je n'ai rien à me mettre »<br>devant une armoire pleine.</h2>
+    <p class="lead reveal">Choisir une tenue prend un temps surprenant : on essaie, on change, on hésite sur ce qui va ensemble. Et on finit par porter toujours les mêmes 20 % de sa garde-robe.</p>
+    <div class="grid3">
+      <div class="card reveal"><div class="num">01</div><h3>Du temps perdu</h3><p>Plusieurs essayages chaque matin, surtout avant un événement important : entretien, soirée, rendez-vous.</p></div>
+      <div class="card reveal"><div class="num">02</div><h3>Des associations ratées</h3><p>Couleurs qui jurent, tenue inadaptée à la pluie ou au froid, style décalé par rapport à l'occasion.</p></div>
+      <div class="card reveal"><div class="num">03</div><h3>Des vêtements oubliés</h3><p>Des pièces achetées mais jamais portées, faute d'idée pour les combiner — et des achats inutiles en plus.</p></div>
+    </div>
+    <p class="disclaimer reveal">* Ordre de grandeur cité dans le cahier des charges du projet (20 à 30 minutes) ; à valider par une enquête utilisateurs avant tout chiffrage commercial.</p>
+  </div>
+</section>
+
+<section id="fonctionnalites">
+  <div class="wrap">
+    <div class="eyebrow reveal">02 — La solution</div>
+    <h2 class="reveal">Un styliste qui vit<br>dans votre miroir.</h2>
+    <p class="lead reveal">Pas un générateur de looks génériques : MIRA ne propose que des tenues réellement réalisables, construites à partir de votre garde-robe numérique.</p>
+    <div class="features">
+      <div class="feat reveal"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z"/></svg><h3>Tenues complètes</h3><p>Haut, bas, chaussures et accessoires assortis, issus uniquement de ce que vous possédez.</p></div>
+      <div class="feat reveal"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M9 3v6"/></svg><h3>Garde-robe numérique</h3><p>Photographiez vos vêtements : l'IA les classe par type, couleur, matière et style.</p></div>
+      <div class="feat reveal"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 6 6 0 0111.5 1.5A3.5 3.5 0 0118 18z"/></svg><h3>Selon la météo</h3><p>Température, pluie et vent du jour pris en compte automatiquement.</p></div>
+      <div class="feat reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Selon l'occasion</h3><p>Université, travail, sortie, soirée, événement formel ou rendez-vous.</p></div>
+      <div class="feat reveal"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg><h3>Apprend vos goûts</h3><p>Il retient ce que vous aimez et cesse de proposer ce que vous refusez.</p></div>
+      <div class="feat reveal"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg><h3>Visualisation</h3><p>Aperçu de la tenue directement sur le miroir, avant même de l'enfiler.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="eyebrow reveal">03 — Démo interactive</div>
+    <h2 class="reveal">Essayez MIRA.</h2>
+    <p class="lead reveal">Choisissez une occasion et une humeur. La démo combine une garde-robe d'exemple, la météo réelle de Tunis et vos réactions pour composer une tenue.</p>
+
+    <div class="demo">
+      <div class="controls">
+        <label>Météo du jour</label>
+        <div class="weather"><div class="t" id="wTemp">--°</div><div><span id="wDesc">Chargement…</span><small id="wSrc">Tunis</small></div></div>
+        <label>Ajuster la température (simulation)</label>
+        <input type="range" id="tempRange" min="0" max="38" value="17">
+        <label>Occasion</label>
+        <div class="chips" id="occasions"></div>
+        <label>Style souhaité</label>
+        <div class="chips" id="moods"></div>
+        <button class="btn" id="generate">Composer ma tenue ✦</button>
+      </div>
+
+      <div class="stage">
+        <div class="mirror">
+          <div class="glass">
+            <div class="hud-top"><span id="mOcc">UNIVERSITÉ</span><span id="mTemp">17°</span></div>
+            <div class="silhouette" id="demoFig"></div>
+            <div class="hud-card" id="mMsg">Appuyez sur « Composer ma tenue ».</div>
+          </div>
+        </div>
+        <div>
+          <div class="outfit-list" id="outfit"></div>
+          <div class="why" id="why" hidden></div>
+          <div class="fb" id="fb" hidden>
+            <button data-v="like">♥ J'adore</button>
+            <button data-v="dislike">✕ Pas pour moi</button>
+            <button data-v="next">↻ Autre idée</button>
+          </div>
+          <div class="memo" id="memo"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="reveal" style="font-size:1.8rem;margin-top:4.5rem">La garde-robe numérique d'exemple</h3>
+    <p class="lead reveal" style="font-size:.95rem">Dans le produit réel, chaque pièce est photographiée puis classée automatiquement (type, couleur, style, chaleur).</p>
+    <div class="wardrobe" id="wardrobe"></div>
+
+    <p class="disclaimer">Prototype pédagogique : le moteur de recommandation de cette page est un algorithme de règles exécuté dans le navigateur qui <em>simule</em> le comportement attendu de l'IA. Il n'envoie aucune donnée. La météo provient de l'API publique Open-Meteo ; en cas d'échec, une valeur simulée est utilisée.</p>
+  </div>
+</section>
+
+<section id="fonctionnement">
+  <div class="wrap">
+    <div class="eyebrow reveal">04 — Fonctionnement</div>
+    <h2 class="reveal">Six secondes devant le miroir.</h2>
+    <div class="steps">
+      <div class="step reveal"><b>Présence</b><p>L'utilisateur se place devant le miroir.</p></div>
+      <div class="step reveal"><b>Identification</b><p>Reconnaissance locale, sans envoi d'image vers le cloud.</p></div>
+      <div class="step reveal"><b>Occasion</b><p>Choix de l'occasion, ou « choisis pour moi ».</p></div>
+      <div class="step reveal"><b>Analyse</b><p>Garde-robe, météo et préférences croisées.</p></div>
+      <div class="step reveal"><b>Proposition</b><p>Les meilleures tenues s'affichent sur le verre.</p></div>
+      <div class="step reveal"><b>Choix</b><p>On parcourt, on visualise, on valide ou on refuse.</p></div>
+    </div>
+
+    <div class="eyebrow reveal" style="margin-top:5rem">Approche IA retenue</div>
+    <h3 class="reveal" style="font-size:2.2rem;margin-top:.6rem">RAG + trois agents spécialisés</h3>
+    <div class="flow">
+      <div class="node reveal"><div class="k">Entrées</div><h4>Contexte</h4><p>Occasion, météo, profil, photos des vêtements.</p></div>
+      <div class="node reveal"><div class="k">Agent 1</div><h4>Archiviste</h4><p>Classe les vêtements (vision) et interroge la garde-robe via le RAG.</p></div>
+      <div class="node reveal"><div class="k">Agent 2</div><h4>Styliste</h4><p>Compose 3 tenues selon les règles de style et l'historique de goûts.</p></div>
+      <div class="node reveal"><div class="k">Agent 3</div><h4>Contrôleur</h4><p>Vérifie existence des pièces, disponibilité, météo ; renvoie au styliste si besoin.</p></div>
+      <div class="node reveal"><div class="k">Sortie</div><h4>Miroir</h4><p>Tenues affichées ; l'utilisateur décide et donne son avis.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ethique">
+  <div class="wrap">
+    <div class="eyebrow reveal">05 — Contraintes & responsabilité</div>
+    <h2 class="reveal">Un miroir qui vous voit<br>doit mériter votre confiance.</h2>
+    <div class="ethics">
+      <div class="card reveal"><h3>Vie privée par conception</h3><p>Une caméra dans une chambre est un sujet sensible. La reconnaissance du visage se fait localement sur l'appareil, avec un cache physique sur l'objectif et une alternative sans caméra (code PIN ou profil choisi au toucher). Les photos de vêtements sont détourées et le corps n'est jamais stocké.</p></div>
+      <div class="card reveal"><h3>Coût maîtrisé</h3><p>La garde-robe est analysée une seule fois à l'ajout d'une pièce ; les recommandations quotidiennes réutilisent ces fiches et un cache par occasion/météo, au lieu d'appeler le modèle à chaque fois.</p></div>
+      <div class="card reveal"><h3>Pas d'injonction au paraître</h3><p>MIRA ne note pas le physique et ne commente jamais le corps. Il parle de vêtements, de couleurs et d'occasions — jamais de poids ou de silhouette.</p></div>
+      <div class="card reveal"><h3>Pas de poussée à l'achat</h3><p>La valeur du produit est de mieux porter ce qu'on a. Toute suggestion d'achat éventuelle serait clairement signalée comme telle et désactivable.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <div><span class="logo" style="font-size:1.2rem">MIR<span>A</span></span> — Projet académique · Marketing Digital, ESSECT · 2026</div>
+  <div>Conçu par <a href="https://marah-bouzid-portfolio.vercel.app" style="color:var(--gold)">Marah Bouzid</a></div>
+</div></footer>
+
+<script>
+/* ---------- tiny safe storage ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- wardrobe ---------- */
+// warmth 1 (light) .. 3 (warm); formality 1 (casual) .. 3 (formal)
+const W=[
+ {id:'t1',type:'haut',name:'Chemise écrue en lin',color:'#ece3d2',warm:1,form:2,style:['minimal','classique']},
+ {id:'t2',type:'haut',name:'T-shirt blanc coton',color:'#f5f5f2',warm:1,form:1,style:['minimal','sport','streetwear']},
+ {id:'t3',type:'haut',name:'Pull col rond camel',color:'#c19a6b',warm:3,form:2,style:['classique','minimal']},
+ {id:'t4',type:'haut',name:'Blouse satinée noire',color:'#1c1c1c',warm:1,form:3,style:['élégant','classique']},
+ {id:'t5',type:'haut',name:'Sweat oversize gris',color:'#8d8f92',warm:2,form:1,style:['streetwear','sport']},
+ {id:'t6',type:'haut',name:'Top bordeaux côtelé',color:'#6e1f2e',warm:2,form:2,style:['élégant','audacieux']},
+ {id:'b1',type:'bas',name:'Jean droit brut',color:'#24324a',warm:2,form:1,style:['minimal','streetwear','classique']},
+ {id:'b2',type:'bas',name:'Pantalon tailleur noir',color:'#151515',warm:2,form:3,style:['classique','élégant','minimal']},
+ {id:'b3',type:'bas',name:'Jupe midi plissée sable',color:'#cdb894',warm:1,form:2,style:['élégant','classique']},
+ {id:'b4',type:'bas',name:'Jogging noir',color:'#232323',warm:2,form:1,style:['sport','streetwear']},
+ {id:'b5',type:'bas',name:'Pantalon large crème',color:'#e8dcc4',warm:1,form:2,style:['minimal','élégant']},
+ {id:'s1',type:'chaussures',name:'Baskets blanches',color:'#f2f2f2',warm:1,form:1,style:['minimal','streetwear','sport']},
+ {id:'s2',type:'chaussures',name:'Mocassins cognac',color:'#8a4d26',warm:2,form:2,style:['classique','minimal']},
+ {id:'s3',type:'chaussures',name:'Escarpins noirs',color:'#111',warm:1,form:3,style:['élégant','classique']},
+ {id:'s4',type:'chaussures',name:'Bottines en cuir',color:'#3b2a1e',warm:3,form:2,style:['classique','audacieux','streetwear']},
+ {id:'o1',type:'veste',name:'Trench beige',color:'#c8b08a',warm:2,form:2,style:['classique','élégant','minimal'],rain:true},
+ {id:'o2',type:'veste',name:'Blazer noir',color:'#1a1a1a',warm:2,form:3,style:['élégant','classique']},
+ {id:'o3',type:'veste',name:'Doudoune courte',color:'#2d3a2e',warm:3,form:1,style:['streetwear','sport'],rain:true},
+ {id:'o4',type:'veste',name:'Veste en jean',color:'#4d6a8f',warm:2,form:1,style:['streetwear','minimal']},
+ {id:'a1',type:'accessoire',name:'Sac cabas cuir',color:'#7a4a2a',warm:0,form:2,style:['classique','minimal']},
+ {id:'a2',type:'accessoire',name:'Pochette dorée',color:'#d6b98c',warm:0,form:3,style:['élégant','audacieux']},
+ {id:'a3',type:'accessoire',name:'Casquette noire',color:'#202020',warm:0,form:1,style:['streetwear','sport']},
+ {id:'a4',type:'accessoire',name:'Écharpe en laine',color:'#9b2f2f',warm:3,form:2,style:['classique','audacieux'],cold:true},
+];
+const OCC={
+ 'Université':{form:1.5,tag:'université'},'Travail':{form:2.4,tag:'travail'},'Sortie décontractée':{form:1.2,tag:'sortie'},
+ 'Soirée':{form:2.6,tag:'soirée'},'Événement formel':{form:3,tag:'événement formel'},'Rendez-vous':{form:2.2,tag:'rendez-vous'}};
+const MOODS=['minimal','classique','élégant','streetwear','sport','audacieux'];
+let state={occ:'Université',mood:'minimal',temp:17,rain:false,seed:0};
+let prefs=store.get('mira-prefs',{like:{},dislike:{}});
+
+/* ---------- garment drawings ---------- */
+function shape(it,w=60,h=60){
+  const c=it.color,s='rgba(255,255,255,.18)';
+  const P={
+   haut:`<path d="M18 10l-12 8 5 9 6-3v26h26V24l6 3 5-9-12-8c-2 4-6 6-12 6s-10-2-12-6z" fill="${c}" stroke="${s}"/>`,
+   bas:`<path d="M16 6h28l3 48H34l-4-30-4 30H13z" fill="${c}" stroke="${s}"/>`,
+   chaussures:`<path d="M6 34c0-6 2-12 6-12l10 6c6 3 14 4 22 5 6 1 10 4 10 9H6z" fill="${c}" stroke="${s}"/>`,
+   veste:`<path d="M18 8l-12 9 3 34h11V24l10 14 10-14v27h11l3-34-12-9-12 12z" fill="${c}" stroke="${s}"/>`,
+   accessoire:`<path d="M14 24h32l-3 26H17z" fill="${c}" stroke="${s}"/><path d="M22 24c0-10 16-10 16 0" fill="none" stroke="${c}" stroke-width="3"/>`
+  };
+  return `<svg viewBox="0 0 60 60" width="${w}" height="${h}">${P[it.type]}</svg>`;
+}
+function figure(o){
+  // stylised mannequin wearing pieces
+  const g=(t)=>o.find(x=>x.type===t);
+  const top=g('haut'),bot=g('bas'),sh=g('chaussures'),jk=g('veste'),acc=g('accessoire');
+  const st='rgba(255,255,255,.14)';
+  return `<svg viewBox="0 0 160 300" style="height:100%;max-height:360px;width:auto;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))">
+   <defs><radialGradient id="sk" cx=".4" cy=".35"><stop offset="0" stop-color="#d9b99a"/><stop offset="1" stop-color="#a77f61"/></radialGradient></defs>
+   <circle cx="80" cy="30" r="17" fill="url(#sk)"/>
+   <rect x="74" y="44" width="12" height="10" fill="#b88d6e"/>
+   ${bot?`<path d="M52 140h56l6 110H90l-10-84-10 84H46z" fill="${bot.color}" stroke="${st}"/>`:''}
+   ${top?`<path d="M50 56h60l14 20-10 8-6-8v66H52V76l-6 8-10-8z" fill="${top.color}" stroke="${st}"/>`:''}
+   ${jk?`<path d="M48 56h22l10 30 10-30h22l16 22-12 8-4-6v74H96l-16-40-16 40H48V80l-4 6-12-8z" fill="${jk.color}" stroke="${st}" opacity=".97"/>`:''}
+   ${acc&&acc.cold?`<path d="M62 52h36v14H62z" fill="${acc.color}"/><path d="M86 62h10v34H86z" fill="${acc.color}"/>`:''}
+   ${acc&&!acc.cold&&acc.id==='a3'?`<path d="M62 22c4-14 32-14 36 0z" fill="${acc.color}"/><rect x="90" y="19" width="22" height="5" rx="2" fill="${acc.color}"/>`:''}
+   ${acc&&(acc.id==='a1'||acc.id==='a2')?`<rect x="118" y="128" width="${acc.id==='a1'?26:22}" height="${acc.id==='a1'?28:14}" rx="3" fill="${acc.color}" stroke="${st}"/>`:''}
+   ${sh?`<path d="M42 250h32v10H38c0-6 1-10 4-10zM86 250h32c3 0 4 4 4 10H86z" fill="${sh.color}" stroke="${st}"/>`:''}
+  </svg>`;
+}
+
+/* ---------- recommender (rule-based simulation of the AI stylist) ---------- */
+function rng(seed){let s=seed*9301+49297;return()=>((s=(s*9301+49297)%233280)/233280)}
+function score(it){
+  const o=OCC[state.occ];let sc=0;
+  sc-=Math.abs(it.form-o.form)*2.2;                      // occasion fit
+  if(it.style.includes(state.mood))sc+=2.5;              // style fit
+  const need=state.temp<12?3:state.temp<20?2:1;          // weather fit
+  if(it.type!=='accessoire')sc-=Math.abs((it.warm||need)-need)*(it.type==='haut'?1.4:.8);
+  if(state.rain&&it.rain)sc+=2;
+  if(prefs.like[it.id])sc+=prefs.like[it.id]*.8;         // learnt prefs
+  if(prefs.dislike[it.id])sc-=prefs.dislike[it.id]*1.5;
+  return sc;
+}
+function harmony(a,b){ // penalise two loud colours together
+  const lum=h=>{const n=parseInt(h.replace('#','').padEnd(6,h.slice(-1)),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255};
+  const sat=h=>{const n=parseInt(h.replace('#','').padEnd(6,h.slice(-1)),16);const r=n>>16,g=(n>>8)&255,b=n&255;return(Math.max(r,g,b)-Math.min(r,g,b))/255};
+  return (sat(a.color)>.35&&sat(b.color)>.35)?-1.5:(Math.abs(lum(a.color)-lum(b.color))>.25?.6:0);
+}
+function compose(){
+  const r=rng(state.seed+1);
+  const pick=(type)=>W.filter(x=>x.type===type).map(x=>({x,s:score(x)+r()*1.6})).sort((a,b)=>b.s-a.s);
+  const tops=pick('haut'),bots=pick('bas');
+  let best=null;
+  for(const t of tops.slice(0,3))for(const b of bots.slice(0,3)){const s=t.s+b.s+harmony(t.x,b.x);if(!best||s>best.s)best={s,t:t.x,b:b.x}}
+  const out=[best.t,best.b,pick('chaussures')[0].x];
+  if(state.temp<22||state.rain)out.push(pick('veste')[0].x);
+  const acc=pick('accessoire').filter(a=>!(a.x.cold&&state.temp>14))[0];
+  if(acc)out.push(acc.x);
+  return out;
+}
+
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s);
+function chips(el,items,key){
+  el.innerHTML=items.map(i=>`<button class="chip ${state[key]===i?'on':''}" data-v="${i}">${i}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;state[key]=b.dataset.v;state.seed=0;chips(el,items,key);render()}
+}
+let current=[];
+function render(){
+  current=compose();
+  $('#mOcc').textContent=state.occ.toUpperCase();
+  $('#mTemp').textContent=state.temp+'°'+(state.rain?' · PLUIE':'');
+  $('#demoFig').innerHTML=figure(current);
+  $('#outfit').innerHTML=current.map((p,i)=>`<div class="piece" style="animation-delay:${i*.07}s"><div class="sw" style="background:${p.color}"></div><div><b>${p.name}</b><small>${p.type} · ${p.style.join(', ')}</small></div></div>`).join('');
+  const reasons=[];
+  reasons.push(`niveau d'élégance adapté à <b>${OCC[state.occ].tag}</b>`);
+  reasons.push(state.temp<12?`<b>${state.temp}°</b> : pièces chaudes privilégiées`:state.temp<20?`<b>${state.temp}°</b> : une couche légère suffit`:`<b>${state.temp}°</b> : matières légères`);
+  if(state.rain)reasons.push('pluie prévue : veste déperlante');
+  reasons.push(`dominante de style <b>${state.mood}</b>`);
+  const liked=current.filter(p=>prefs.like[p.id]).length;
+  if(liked)reasons.push(`${liked} pièce(s) que vous avez déjà aimée(s)`);
+  $('#why').innerHTML='Pourquoi cette tenue ? '+reasons.join(' · ')+'.';
+  $('#why').hidden=false;$('#fb').hidden=false;
+  $('#mMsg').innerHTML=`Pour <b>${OCC[state.occ].tag}</b> : ${current[0].name.toLowerCase()}, ${current[1].name.toLowerCase()}.`;
+  const nl=Object.keys(prefs.like).length,nd=Object.keys(prefs.dislike).length;
+  $('#memo').textContent=(nl||nd)?`Mémoire de goûts : ${nl} pièce(s) appréciée(s), ${nd} écartée(s). `:'';
+}
+$('#fb').onclick=e=>{
+  const v=e.target.dataset.v;if(!v)return;
+  if(v!=='next'){current.forEach(p=>{prefs[v][p.id]=(prefs[v][p.id]||0)+1});store.set('mira-prefs',prefs)}
+  state.seed++;render();
+};
+$('#generate').onclick=()=>{state.seed++;render()};
+$('#tempRange').oninput=e=>{state.temp=+e.target.value;$('#wTemp').textContent=state.temp+'°';$('#wSrc').textContent='Valeur simulée';render()};
+
+$('#wardrobe').innerHTML=W.map(it=>`<div class="item">${shape(it,80,80)}<b>${it.name}</b><span class="tag">${it.type}</span></div>`).join('');
+chips($('#occasions'),Object.keys(OCC),'occ');
+chips($('#moods'),MOODS,'mood');
+
+/* weather: Open-Meteo (no key). Codes 51-67, 80-82 = rain */
+const WD={0:'Ciel dégagé',1:'Plutôt dégagé',2:'Partiellement nuageux',3:'Couvert',45:'Brouillard',61:'Pluie faible',63:'Pluie',65:'Forte pluie',80:'Averses',81:'Averses',95:'Orage'};
+fetch('https://api.open-meteo.com/v1/forecast?latitude=36.8065&longitude=10.1815&current=temperature_2m,weather_code&timezone=auto')
+ .then(r=>r.json()).then(d=>{
+   const t=Math.round(d.current.temperature_2m),c=d.current.weather_code;
+   state.temp=t;state.rain=(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95;
+   $('#wTemp').textContent=t+'°';$('#wDesc').textContent=WD[c]||'Conditions variables';$('#wSrc').textContent='Tunis · Open-Meteo, en direct';
+   $('#tempRange').value=t;render();
+ }).catch(()=>{$('#wTemp').textContent='17°';$('#wDesc').textContent='Nuageux';$('#wSrc').textContent='Valeur simulée (API indisponible)';render()});
+render();
+
+/* hero clock + figure */
+function tick(){const d=new Date();$('#heroTime').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('#heroDate').textContent=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()}
+tick();setInterval(tick,30000);
+$('#heroFig').innerHTML=figure([W[0],W[6],W[11],W[18]]);
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
